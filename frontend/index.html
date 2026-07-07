@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIABI - EAN Barcode Scanner</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- HTML5 Barcode Reader Library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand-logo">
+                <span class="logo-text">KIABI</span>
+                <span class="logo-badge">Scanner App</span>
+            </div>
+            
+            <div class="connection-status-container">
+                <div id="status-pill" class="status-pill loading">
+                    <i data-lucide="refresh-cw" class="spin"></i>
+                    <span>Verificando conexión...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="app-main">
+            <!-- Left Side: Scanner Controls -->
+            <section class="scanner-section">
+                <!-- Status/Setup Alert Banner -->
+                <div id="setup-alert" class="setup-alert hidden">
+                    <i data-lucide="info"></i>
+                    <div class="alert-content">
+                        <h4>Modo Demostración Activado</h4>
+                        <p>La aplicación está guardando los códigos en la memoria del servidor. Para conectarlo a Google Sheets de forma real, agrega las credenciales en tu PC de trabajo.</p>
+                    </div>
+                </div>
+
+                <div class="card scanner-card">
+                    <div class="card-header">
+                        <i data-lucide="scan-line" class="header-icon text-primary"></i>
+                        <h3>Lector de Cámara</h3>
+                    </div>
+                    
+                    <div class="scanner-viewport-wrapper">
+                        <!-- Laser Animation Line -->
+                        <div id="laser-line" class="laser-line scanning"></div>
+                        <!-- Video Target Viewport -->
+                        <div id="scanner-reader"></div>
+                        
+                        <div id="scanner-placeholder" class="scanner-placeholder">
+                            <i data-lucide="camera" class="placeholder-icon"></i>
+                            <p>El lector de cámara está desactivado</p>
+                            <button id="btn-start" class="btn btn-primary btn-large">
+                                <i data-lucide="camera"></i>
+                                Activar Cámara
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="scanner-controls">
+                        <div class="control-row">
+                            <label for="camera-select"><i data-lucide="video"></i> Cámara:</label>
+                            <select id="camera-select" disabled>
+                                <option value="">Selecciona una cámara...</option>
+                            </select>
+                        </div>
+                        <div class="control-buttons">
+                            <button id="btn-stop" class="btn btn-danger hidden">
+                                <i data-lucide="square"></i>
+                                Detener Cámara
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Input Card -->
+                <div class="card manual-card">
+                    <div class="card-header">
+                        <i data-lucide="keyboard" class="header-icon"></i>
+                        <h3>Ingreso Manual</h3>
+                    </div>
+                    <form id="manual-form" class="manual-form">
+                        <div class="input-group">
+                            <input type="text" id="ean-input" placeholder="Ej: 3600523456789" autocomplete="off" required pattern="[0-9]{3,20}">
+                            <button type="submit" class="btn btn-secondary">
+                                <i data-lucide="plus"></i>
+                                Guardar
+                            </button>
+                        </div>
+                        <span class="input-tip">Ingresa el código numérico del código de barras (EAN-13, EAN-8)</span>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Side: Scanned History & Stats -->
+            <section class="history-section">
+                <!-- Stats Summary Cards -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper bg-primary-soft">
+                            <i data-lucide="barcode" class="text-primary"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Escaneados</span>
+                            <span id="stat-total" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper bg-success-soft">
+                            <i data-lucide="database" class="text-success"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Destino</span>
+                            <span id="stat-destination" class="stat-value">Google Sheet</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Table Card -->
+                <div class="card history-card">
+                    <div class="card-header history-header">
+                        <div class="header-title">
+                            <i data-lucide="history" class="header-icon text-success"></i>
+                            <h3>Registro de Escaneos</h3>
+                        </div>
+                        <button id="btn-refresh" class="btn btn-icon" title="Actualizar datos">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha y Hora</th>
+                                    <th>Código EAN</th>
+                                    <th>Dispositivo / Origen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body">
+                                <tr>
+                                    <td colspan="3" class="table-empty">
+                                        <i data-lucide="inbox"></i>
+                                        <p>No se han registrado códigos aún</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>KIABI Unidad de Negocio - Grupo One &copy; 2026. Desarrollo seguro local para clonado corporativo.</p>
+        </footer>
+    </div>
+
+    <!-- Alert / Toast Container for Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scanner Beep Audio (Base64 Beep sound to avoid external assets) -->
+    <audio id="beep-sound" src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YT1vT19VT1VPU1VTVldWV1hWV1hYV1hYWVlZWVlaWlpaW1tbXFxcXV1dXl5eX19fYGBgYWFiYWJjY2NkY2RlZGVlZg=="></audio>
+
+    <!-- App Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

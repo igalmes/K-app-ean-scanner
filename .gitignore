@@ -1,0 +1,22 @@
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Credentials and Environment Config (DO NOT COMMIT THESE TO GIT)
+.env
+credentials.json
+
+# Local IDE and System Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
